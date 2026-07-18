@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Identity Card Management</title>
+
+  <link rel="stylesheet" href="/css/shared.css">
+
+  <style>
+    :root {
+      --id-maroon: #8b1e3f;
+    }
+
+    .id-toolbar {
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .id-table img.thumb {
+      width: 44px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    /* =========================
+       ID PREVIEW MODAL
+    ========================= */
+
+    .id-preview-wrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0008;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .id-preview-panel {
+      background: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      max-width: 760px;
+      width: 94%;
+    }
+
+    /* =========================
+       ID CARD
+    ========================= */
+
+    .id-card {
+      width: 540px;
+      height: 330px;
+      border: 1.5px solid var(--id-maroon);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      margin: auto;
+      box-shadow: 0 8px 24px #0002;
+      font-family: Arial, sans-serif;
+    }
+
+    /* =========================
+       ID HEADER
+    ========================= */
+
+    .id-head {
+      height: 88px;
+      background: var(--id-maroon);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      box-sizing: border-box;
+    }
+
+    .id-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      margin-right: 12px;
+    }
+
+    .id-college {
+      flex: 1;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .id-college small {
+      font-size: 12px;
+    }
+
+    .id-title {
+      font-weight: 700;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* =========================
+       STUDENT DETAILS
+    ========================= */
+
+    .id-main {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      padding: 18px 18px 10px;
+      gap: 14px;
+    }
+
+    .id-photo {
+      width: 105px;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid #bbb;
+    }
+
+    .id-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .id-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      font-size: 12px;
+      margin: 5px 0;
+    }
+
+    /* =========================
+       ID FOOTER
+    ========================= */
+
+    .id-foot {
+      border-top: 1px dashed #ccc;
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 72px;
+      align-items: end;
+      font-size: 10px;
+    }
+
+    .id-qr {
+      width: 66px;
+      height: 66px;
+    }
+
+    .id-contact {
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    /* =========================
+       SETTINGS
+    ========================= */
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 12px;
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 850px) {
+
+      .id-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .id-card {
+        transform: scale(.72);
+        transform-origin: top left;
+        margin-bottom: -92px;
+      }
+
+      .id-preview-panel {
+        overflow: auto;
+      }
+    }
+  </style>
+
+</head>
+
+<body class="app-body">
+
+  <!-- =========================
+       TOP BAR
+  ========================== -->
+
+  <div class="topbar">
+
+    <h1>Identity Card Management</h1>
+
+    <div class="btn-row">
+
+      <a
+        class="btn secondary"
+        href="/admin.html"
+      >
+        ← Admin Dashboard
+      </a>
+
+      <button onclick="logout()">
+        Log out
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="container">
+
+    <!-- =========================
+         COLLEGE HELPLINE SETTINGS
+    ========================== -->
+
+    <div class="card">
+
+      <h3>College Helpline Settings</h3>
+
+      <p class="muted">
+        College helpline number displayed on every identity card.
+        Admin can edit it here.
+      </p>
+
+      <div class="setting-grid">
+
+        <input
+          class="admin-input"
+          id="collegeEmergency"
+          placeholder="College helpline number"
+        >
+
+        <button
+          class="btn"
+          onclick="saveSettings()"
+        >
+          Save
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         STUDENT ID CARDS
+    ========================== -->
+
+    <div class="card">
+
+      <h3>Approved Student Identity Cards</h3>
+
+      <div class="id-toolbar">
+
+        <div>
+
+          <label>Academic Year</label>
+
+          <input
+            class="admin-input"
+            id="year"
+            value="2026-27"
+          >
+
+        </div>
+
+
+        <div>
+
+          <label>Department</label>
+
+          <select
+            class="select-input"
+            id="course"
+          >
+
+            <option value="">
+              All Departments
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div>
+
+          <label>Search</label>
+
+          <input
+            class="admin-input"
+            id="q"
+            placeholder="Name, PRN, mobile..."
+          >
+
+        </div>
+
+
+        <button
+          class="btn"
+          onclick="loadStudents()"
+        >
+          Search
+        </button>
+
+
+        <button
+          class="btn secondary"
+          onclick="bulkPdf(false)"
+        >
+          Generate All (Dept.)
+        </button>
+
+      </div>
+
+
+      <div style="margin-top: 12px;">
+
+        <button
+          class="btn"
+          onclick="bulkPdf(true)"
+        >
+          Generate Selected ID Cards
+        </button>
+
+      </div>
+
+
+      <!-- STUDENT TABLE -->
+
+      <div class="notification-table-wrap">
+
+        <table class="list id-table">
+
+          <thead>
+
+            <tr>
+              <th></th>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>PRN</th>
+              <th>Department</th>
+              <th>Mobile</th>
+              <th>Blood Group</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="students">
+
+            <tr>
+              <td colspan="8">
+                Loading…
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       ID CARD PREVIEW
+  ========================== -->
+
+  <div
+    class="id-preview-wrap"
+    id="preview"
+  >
+
+    <div class="id-preview-panel">
+
+      <div id="card"></div>
+
+
+      <div
+        class="btn-row"
+        style="justify-content: center; margin-top: 16px;"
+      >
+
+        <button
+          class="btn"
+          onclick="window.print()"
+        >
+          Print ID Card
+        </button>
+
+
+        <button
+          class="btn"
+          id="pdfBtn"
+        >
+          Generate ID Card PDF
+        </button>
+
+
+        <button
+          class="btn secondary"
+          onclick="closePreview()"
+        >
+          Close
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script src="/js/api.js"></script>
+
+
+  <script>
+
+    /* =========================
+       GLOBAL VARIABLES
+    ========================== */
+
+    let rows = [];
+
+
+    /* =========================
+       HTML ESCAPE
+    ========================== */
+
+    const esc = s =>
+      String(s ?? '').replace(
+        /[&<>"']/g,
+        c => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[c])
+      );
+
+
+    /* =========================
+       LOAD SETTINGS
+    ========================== */
+
+    async function loadSettings() {
+
+      const data = await api(
+        '/identity/settings'
+      );
+
+      collegeEmergency.value =
+        data.college_emergency_number || '';
+
+    }
+
+
+    /* =========================
+       SAVE SETTINGS
+    ========================== */
+
+    async function saveSettings() {
+
+      await api(
+        '/identity/settings',
+        {
+          method: 'PUT',
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+
+            college_emergency_number:
+              collegeEmergency.value
+
+          })
+        }
+      );
+
+
+      alert(
+        'College helpline number saved.'
+      );
+
+
+      await loadStudents();
+
+    }
+
+
+    /* =========================
+       DEPARTMENT LIST
+    ========================== */
+
+    function fillCourses() {
+
+      const select = course;
+
+      const currentValue =
+        select.value;
+
+
+      const courses = [
+
+        ...new Set(
+
+          rows
+            .map(student => student.course)
+            .filter(Boolean)
+
+        )
+
+      ].sort();
+
+
+      select.innerHTML =
+
+        '<option value="">All Departments</option>' +
+
+        courses
+          .map(
+            courseName =>
+
+              `<option value="${esc(courseName)}">
+                ${esc(courseName)}
+              </option>`
+
+          )
+          .join('');
+
+
+      if (
+        courses.includes(currentValue)
+      ) {
+
+        select.value = currentValue;
+
+      }
+
+    }
+
+
+    /* =========================
+       LOAD APPROVED STUDENTS
+    ========================== */
+
+    async function loadStudents() {
+
+      const params = new URLSearchParams({
+
+        academic_year:
+          year.value.trim(),
+
+        course:
+          course.value,
+
+        q:
+          q.value.trim()
+
+      });
+
+
+      const data = await api(
+
+        '/identity/students?' + params
+
+      );
+
+
+      rows = data.students;
+
+
+      fillCourses();
+
+
+      if (!rows.length) {
+
+        students.innerHTML = `
+
+          <tr>
+
+            <td colspan="8">
+
+              No approved students found.
+
+            </td>
+
+          </tr>
+
+        `;
+
+        return;
+
+      }
+
+
+      students.innerHTML = rows
+        .map(student => `
+
+          <tr>
+
+            <td>
+
+              <input
+                type="checkbox"
+                class="pick"
+                value="${student.id}"
+              >
+
+            </td>
+
+
+            <td>
+
+              ${
+                student.photo_path
+
+                  ? `<img
+                       class="thumb"
+                       src="${student.photo_path}"
+                     >`
+
+                  : '—'
+              }
+
+            </td>
+
+
+            <td>
+              ${esc(student.student_name)}
+            </td>
+
+
+            <td>
+
+              ${esc(
+                student.reg_no ||
+                'ADM-' + student.id
+              )}
+
+            </td>
+
+
+            <td>
+              ${esc(student.course)}
+            </td>
+
+
+            <td>
+              ${esc(student.student_mobile)}
+            </td>
+
+
+            <td>
+
+              ${esc(
+                student.blood_group || '—'
+              )}
+
+            </td>
+
+
+            <td>
+
+              <button
+                class="btn"
+                onclick="viewCard(${student.id})"
+              >
+                View
+              </button>
+
+
+              <a
+                class="btn secondary"
+                href="/api/identity/pdf/${student.id}"
+              >
+                PDF
+              </a>
+
+            </td>
+
+          </tr>
+
+        `)
+        .join('');
+
+    }
+
+/* =========================
+   RENDER ID CARD
+========================== */
+
+function formatDOB(dob) {
+
+    if (!dob) return "—";
+
+    const datePart = String(dob).split("T")[0];
+
+    const parts = datePart.split("-");
+
+    if (parts.length !== 3) {
+        return datePart;
+    }
+
+    const [year, month, day] = parts;
+
+    return `${day}-${month}-${year}`;
+}
+
+function renderCard(a) {
+
+    return `
+
+    <div class="id-card">
+
+        <!-- HEADER -->
+
+        <div class="id-head">
+
+            <img
+                class="id-logo"
+                src="/images/college-logo.png"
+                alt="College Logo"
+            >
+
+            <div class="id-college">
+                Mahatma Basaweshar Education Society's
+                <br>
+                College of Engineering, Ambajogai
+                <br>
+                <small>Dist. Beed-431517</small>
+            </div>
+
+            <div class="id-title">
+                STUDENT
+                <br>
+                ID CARD
+            </div>
+
+        </div>
+
+        <!-- STUDENT INFORMATION -->
+
+        <div class="id-main">
+
+            <div>
+
+                ${
+                    a.photo_path
+                        ? `<img
+                            class="id-photo"
+                            src="${a.photo_path}"
+                          >`
+                        : `<div class="id-photo"></div>`
+                }
+
+            </div>
+
+            <div>
+
+                <div class="id-name">
+                    ${esc(a.student_name).toUpperCase()}
+                </div>
+
+                <div class="id-row">
+                    <span>Dept.</span>
+                    <b>${esc(a.course || "—")}</b>
+                </div>
+
+                <div class="id-row">
+                    <span>DOB</span>
+                    <b>${esc(formatDOB(a.dob))}</b>
+                </div>
+
+                <div class="id-row">
+                    <span>Contact</span>
+                    <b>${esc(a.student_mobile || "—")}</b>
+                </div>
+
+                <div class="id-row">
+                    <span>Blood Grp</span>
+                    <b>${esc(a.blood_group || "—")}</b>
+                </div>
+
+                <div class="id-row">
+                    <span>Guardian No.</span>
+                    <b>${esc(
+                        a.emergency_contact_number ||
+                        a.parents_mobile ||
+                        "—"
+                    )}</b>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="id-foot">
+
+            <div>
+
+                <div>
+                    Valid From: ${esc(a.valid_from)}
+                </div>
+
+                <div class="id-contact">
+                    College Helpline: ${esc(a.college_emergency_number)}
+                </div>
+
+            </div>
+
+            <div class="id-contact">
+
+                <div style="text-align:right;">
+                    Valid Until: ${esc(a.valid_until)}
+                </div>
+
+                <br>
+
+                ${esc("www.coea.ac.in")}
+
+                <br>
+
+                ${esc("2133.engg@gmail.com")}
+
+            </div>
+
+            <img
+                class="id-qr"
+                src="${a.qr_data_url}"
+                alt="Identity Verification QR Code"
+            >
+
+        </div>
+
+    </div>
+
+    `;
+}
+
+
+    /* =========================
+       VIEW ID CARD
+    ========================== */
+
+    async function viewCard(id) {
+
+      const data = await api(
+
+        '/identity/student/' + id
+
+      );
+
+
+      card.innerHTML = renderCard(
+
+        data.student
+
+      );
+
+
+      pdfBtn.onclick = () => {
+
+        location.href =
+
+          '/api/identity/pdf/' + id;
+
+      };
+
+
+      preview.style.display = 'flex';
+
+    }
+
+
+    /* =========================
+       CLOSE PREVIEW
+    ========================== */
+
+    function closePreview() {
+
+      preview.style.display = 'none';
+
+    }
+
+
+    /* =========================
+       BULK PDF GENERATION
+    ========================== */
+
+    async function bulkPdf(selected) {
+
+      const ids = selected
+
+        ? [
+
+            ...document.querySelectorAll(
+              '.pick:checked'
+            )
+
+          ].map(
+
+            checkbox =>
+              Number(checkbox.value)
+
+          )
+
+        : [];
+
+
+      if (
+        selected &&
+        !ids.length
+      ) {
+
+        return alert(
+
+          'Select at least one student.'
+
+        );
+
+      }
+
+
+      const response = await fetch(
+
+        '/api/identity/bulk-pdf',
+
+        {
+
+          method: 'POST',
+
+          headers: {
+
+            'Content-Type':
+              'application/json'
+
+          },
+
+          credentials:
+            'same-origin',
+
+          body: JSON.stringify({
+
+            ids,
+
+            course:
+              course.value,
+
+            academic_year:
+              year.value.trim()
+
+          })
+
+        }
+
+      );
+
+
+      if (!response.ok) {
+
+        const data =
+          await response.json();
+
+
+        return alert(
+
+          data.error ||
+
+          'Could not generate PDF'
+
+        );
+
+      }
+
+
+      const blob =
+        await response.blob();
+
+
+      const url =
+        URL.createObjectURL(blob);
+
+
+      const downloadLink =
+        document.createElement('a');
+
+
+      downloadLink.href = url;
+
+
+      downloadLink.download =
+        'MBES-ID-Cards.pdf';
+
+
+      downloadLink.click();
+
+
+      URL.revokeObjectURL(url);
+
+    }
+
+
+    /* =========================
+       PAGE INITIALIZATION
+    ========================== */
+
+    (async () => {
+
+      const user =
+        await requireUser('admin');
+
+
+      if (!user) {
+        return;
+      }
+
+
+      await loadSettings();
+
+      await loadStudents();
+
+    })();
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Admission Portal</title>
+<link rel="stylesheet" href="/css/shared.css">
+</head>
+<body class="app-body">
+
+  <div class="topbar">
+    <h1>College of Engineering, Ambajogai — Admin Dashboard</h1>
+    <div class="btn-row">
+      <span class="who" id="whoami"></span>
+      <button onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card"><span>Total Admissions</span><strong id="statTotal">0</strong></div>
+      <div class="stat-card pending-stat"><span>Pending</span><strong id="statPending">0</strong></div>
+      <div class="stat-card approved-stat"><span>Approved</span><strong id="statApproved">0</strong></div>
+      <div class="stat-card rejected-stat"><span>Rejected</span><strong id="statRejected">0</strong></div>
+    </div>
+
+    <div class="stats-grid portal-stats-grid">
+      <div class="stat-card"><span>B.Tech First Year</span><strong id="statBtech">0</strong></div>
+      <div class="stat-card"><span>Direct Second Year</span><strong id="statDse">0</strong></div>
+      <div class="stat-card"><span>M.Tech</span><strong id="statMtech">0</strong></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Department-wise Count</h3>
+      <div id="departmentCounts" class="department-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="btn-row export-row">
+        <button class="btn" onclick="exportAll()">Export All</button>
+        <button class="btn secondary" onclick="exportApproved()">Export Approved</button>
+        <select class="select-input" id="exportDepartment"></select>
+        <button class="btn secondary" onclick="exportDepartmentWise()">Export Department-wise</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="admin-search-row">
+        <div class="search-box">
+          <label for="studentSearch">Search Student</label>
+          <input id="studentSearch" type="search"
+            placeholder="Name, mobile, Aadhaar, receipt no. or registration no.">
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button data-status="pending" class="active">Pending</button>
+        <button data-status="approved">Approved</button>
+        <button data-status="rejected">Rejected</button>
+        <button data-status="">All</button>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:12px;">
+        <label style="font-size:13px;font-family:Arial, sans-serif;">Portal:</label>
+        <select class="select-input" id="categoryFilter">
+          <option value="">All portals</option>
+          <option value="be_btech_hsc">BE/B.Tech — HSC Entry</option>
+          <option value="be_btech_diploma_2nd_year">BE/B.Tech — Diploma Direct 2nd Year</option>
+          <option value="me_mtech">ME/M.Tech</option>
+        </select>
+      </div>
+
+      <table class="list" id="listTable">
+        <thead>
+          <tr>
+            <th>Name</th><th>Course</th><th>Portal</th><th>Mobile</th><th>Submitted by</th><th>Status</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="listBody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-heading-row">
+        <div>
+          <h3 style="margin:0;">Identity Card Management</h3>
+          <p class="muted-text">Generate secure QR verified student identity cards for approved admissions.</p>
+        </div>
+        <a class="btn" href="/id-card.html">Open Identity Card Management</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Admission Type Statistics</h3>
+      <div class="cap-stats-grid" id="capStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading-row">
+        <div>
+          <h3 style="margin:0;">Seat Intake & Vacancy Tracker</h3>
+          <p class="muted-text">Set intake and automatically compare it with approved admissions.</p>
+        </div>
+      </div>
+      <div class="seat-entry-grid">
+        <input class="admin-input" id="seatYear" value="2026-27" placeholder="2026-27">
+        <select class="select-input" id="seatPortal">
+          <option value="be_btech_hsc">B.Tech First Year</option>
+          <option value="be_btech_diploma_2nd_year">Direct Second Year</option>
+          <option value="me_mtech">M.Tech</option>
+        </select>
+        <input class="admin-input" id="seatCourse" placeholder="Department / Course">
+        <input class="admin-input" id="seatIntake" type="number" min="0" placeholder="Intake">
+        <button class="btn" onclick="saveSeatIntake()">Save Intake</button>
+      </div>
+      <div id="seatTracker" class="seat-tracker"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Recent Activity / Audit Log</h3>
+      <div id="auditLog" class="audit-log">Loading…</div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading-row">
+        <div>
+          <h3 style="margin:0;">Email Notification History</h3>
+          <p class="muted-text" id="smtpStatus">Checking email configuration…</p>
+        </div>
+        <button class="btn secondary" onclick="loadNotifications()">Refresh</button>
+      </div>
+      <div class="notification-table-wrap">
+        <table class="list">
+          <thead>
+            <tr>
+              <th>Student</th><th>Event</th><th>Channel</th><th>Status</th>
+              <th>Recipient</th><th>Date / Time</th><th>Error</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="notificationBody">
+            <tr><td colspan="8">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading-row">
+        <div>
+          <h3 style="margin:0;">Clerk Management</h3>
+          <p class="muted-text">Create, disable/enable and reset clerk accounts.</p>
+        </div>
+        <button class="btn" onclick="openAddClerk()">+ Add Clerk</button>
+      </div>
+      <table class="list">
+        <thead><tr><th>Name</th><th>Username</th><th>Status</th><th>Forms</th><th>Actions</th></tr></thead>
+        <tbody id="clerkBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add clerk modal -->
+  <div class="modal-overlay" id="clerkModal" style="display:none;">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAddClerk()">&times;</button>
+      <h3>Add Clerk</h3>
+      <label class="admin-label">Name</label>
+      <input class="admin-input" id="clerkName" placeholder="Admission Desk 1">
+      <label class="admin-label">Username</label>
+      <input class="admin-input" id="clerkUsername" placeholder="clerk2">
+      <label class="admin-label">Temporary Password</label>
+      <input class="admin-input" id="clerkPassword" type="password" placeholder="Minimum 8 characters">
+      <div class="btn-row" style="margin-top:14px;"><button class="btn" onclick="createClerk()">Create Clerk</button></div>
+      <div class="error-msg" id="clerkError"></div>
+    </div>
+  </div>
+
+  <!-- Detail / approve-reject modal -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none;">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h3 id="modalName">Application detail</h3>
+      <div id="modalBody"></div>
+      <div style="margin-top:16px;border-top:1px solid #ddd;padding-top:12px;">
+        <h4 style="margin:0 0 8px;">Clerk Document Verification</h4>
+        <div id="adminDocumentList">Loading document verification…</div>
+        <div id="docSummary" class="muted-text" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="approveBlock" style="margin-top:16px;">
+        <label style="font-size:13px;font-weight:bold;">Permanent Registration Number (optional)</label>
+        <input type="text" id="regNoInput" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:5px;margin-top:4px;">
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" onclick="approveCurrent()">Approve</button>
+          <button class="btn secondary" onclick="window.open('/print.html?id=' + currentId, '_blank')">Preview / Print</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label style="font-size:13px;font-weight:bold;">Remark (required to reject)</label>
+        <textarea id="remarkInput" rows="2"></textarea>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn danger" onclick="rejectCurrent()">Reject</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="modalError"></div>
+      <div class="success-msg" id="modalSuccess"></div>
+    </div>
+  </div>
+
+<script src="/js/api.js"></script>
+<script src="/js/form-shared.js"></script>
+<script>
+  let currentUser = null;
+  let currentStatus = 'pending';
+  let currentId = null;
+  let currentForms = [];
+  let allFormsCache = [];
+
+  async function logout() {
+    await api('/auth/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  }
+
+  function fmtDate(value) {
+
+    if (!value) return "—";
+
+    let d;
+
+    if (value instanceof Date) {
+        d = value;
+    } else {
+
+        const str = String(value).trim();
+
+        // Already ISO format
+        if (str.includes("T")) {
+            d = new Date(str);
+        }
+        // PostgreSQL format: 2026-07-18 16:30:00
+        else {
+            d = new Date(str.replace(" ", "T"));
+        }
+    }
+
+    if (isNaN(d.getTime())) {
+        return "—";
+    }
+
+    return d.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    });
+}
+
+  function escapeHtml(value='') {
+    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeAttr(value='') { return escapeHtml(value); }
+
+  function csvCell(value) {
+    const s = value == null ? '' : String(value);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadCsv(forms, filename) {
+    const columns = [
+      ['Registration No','reg_no'], ['Student Name','student_name'], ['Portal','portal'],
+      ['Department/Course','course'], ['Admission Type','admission_type'], ['Category','category'],
+      ['Mobile','student_mobile'], ['Email','email'], ['Aadhaar','aadhar'], ['ABC/APAAR ID','abc_id'],
+      ['Receipt No','receipt_no'], ['Status','status'], ['Submitted By','clerk_name'], ['Submitted At','created_at']
+    ];
+    const rows = forms.map(f => ({
+      ...f,
+      student_name: [f.surname, f.first_name, f.father_name].filter(Boolean).join(' '),
+      portal: categoryLabel(f.admission_category)
+    }));
+    const csv = [
+      columns.map(c => csvCell(c[0])).join(','),
+      ...rows.map(r => columns.map(c => csvCell(r[c[1]])).join(','))
+    ].join('\r\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportAll() { downloadCsv(allFormsCache, 'all-admissions.csv'); }
+  function exportApproved() {
+    downloadCsv(allFormsCache.filter(f => f.status === 'approved'), 'approved-admissions.csv');
+  }
+  function exportDepartmentWise() {
+    const course = document.getElementById('exportDepartment').value;
+    if (!course) return alert('Please select a department.');
+    const safe = course.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+    downloadCsv(allFormsCache.filter(f => f.course === course), `${safe}-admissions.csv`);
+  }
+
+  function updateStats(forms) {
+    document.getElementById('statTotal').textContent = forms.length;
+    document.getElementById('statPending').textContent = forms.filter(f => f.status === 'pending').length;
+    document.getElementById('statApproved').textContent = forms.filter(f => f.status === 'approved').length;
+    document.getElementById('statRejected').textContent = forms.filter(f => f.status === 'rejected').length;
+    document.getElementById('statBtech').textContent = forms.filter(f => f.admission_category === 'be_btech_hsc').length;
+    document.getElementById('statDse').textContent = forms.filter(f => f.admission_category === 'be_btech_diploma_2nd_year').length;
+    document.getElementById('statMtech').textContent = forms.filter(f => f.admission_category === 'me_mtech').length;
+
+    const counts = {};
+    forms.forEach(f => {
+      const course = f.course || 'Course not selected';
+      counts[course] = (counts[course] || 0) + 1;
+    });
+    const entries = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+    document.getElementById('departmentCounts').innerHTML = entries.length
+      ? entries.map(([name,count]) => `<div class="department-count"><span>${escapeHtml(name)}</span><strong>${count}</strong></div>`).join('')
+      : '<span class="muted-text">No admission data yet.</span>';
+
+    const select = document.getElementById('exportDepartment');
+    const selected = select.value;
+    select.innerHTML = '<option value="">Select Department</option>' +
+      entries.map(([name]) => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join('');
+    if ([...select.options].some(o => o.value === selected)) select.value = selected;
+  }
+
+  function matchesSearch(f, query) {
+    if (!query) return true;
+    const searchable = [
+      f.surname, f.first_name, f.father_name, f.student_mobile,
+      f.parents_mobile, f.aadhar, f.receipt_no, f.reg_no, f.course,
+      f.admission_type
+    ].filter(Boolean).join(' ').toLowerCase();
+    return searchable.includes(query);
+  }
+
+  async function loadList() {
+    const { forms: allForms } = await api('/forms');
+    allFormsCache = allForms;
+    updateStats(allForms);
+
+    const catFilter = document.getElementById('categoryFilter').value;
+    const searchQuery = document.getElementById('studentSearch').value.trim().toLowerCase();
+
+    let forms = allForms.filter(f => !currentStatus || f.status === currentStatus);
+    if (catFilter) forms = forms.filter(f => f.admission_category === catFilter);
+    forms = forms.filter(f => matchesSearch(f, searchQuery));
+
+    currentForms = forms;
+    const body = document.getElementById('listBody');
+
+    if (forms.length === 0) {
+      body.innerHTML = '<tr><td colspan="7">No matching admission records found.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = forms.map(f => `
+      <tr onclick="openModal(${f.id})">
+        <td>${[f.surname, f.first_name].filter(Boolean).join(' ') || '—'}</td>
+        <td>${f.course || '—'}</td>
+        <td><span class="cat-tag">${categoryLabel(f.admission_category)}</span></td>
+        <td>${f.student_mobile || '—'}</td>
+        <td>${f.clerk_name || '—'}</td>
+        <td>${statusBadge(f.status)}</td>
+        <td>${fmtDate(f.created_at)}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('categoryFilter').addEventListener('change', loadList);
+  document.getElementById('studentSearch').addEventListener('input', loadList);
+
+  document.getElementById('tabs').addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentStatus = e.target.dataset.status;
+    loadList();
+  });
+
+  function fieldRow(label, value){
+    return `<div class="field-row"><b>${label}</b><span>${value || '—'}</span></div>`;
+  }
+
+  function openModal(id) {
+    const f = currentForms.find(x => x.id === id);
+    if (!f) return;
+    currentId = id;
+
+    document.getElementById('modalName').textContent =
+      [f.surname, f.first_name].filter(Boolean).join(' ') || 'Application detail';
+
+    document.getElementById('modalBody').innerHTML = `
+      ${f.photo_path ? `<img src="${f.photo_path}" style="width:80px;height:96px;object-fit:cover;border:1px solid #ccc;float:right;margin-left:10px;">` : ''}
+      ${fieldRow('Portal', categoryLabel(f.admission_category))}
+      ${fieldRow('Status', f.status)}
+      ${fieldRow('Course', f.course)}
+      ${fieldRow('Admission Type', f.admission_type)}
+      ${fieldRow('Receipt No.', f.receipt_no)}
+      ${fieldRow('Father Name', f.father_name)}
+      ${fieldRow('Mother Name', f.mother_name)}
+      ${fieldRow('Gender', f.gender)}
+      ${fieldRow('Date of Birth', f.dob)}
+      ${fieldRow('Category', f.category)}
+      ${fieldRow('Blood Group', f.blood_group)}
+      ${fieldRow('Earning Parent / Guardian Name', f.insurance_guardian_name)}
+      ${fieldRow('Relationship with Student', f.insurance_guardian_relationship)}
+      ${fieldRow('Place', f.place)}
+      ${fieldRow('Taluka', f.taluka)}
+      ${fieldRow('District', f.district)}
+      ${fieldRow('State', f.state)}
+      ${fieldRow('Pin code', f.pincode)}
+      ${fieldRow('Aadhar No.', f.aadhar)}
+      ${fieldRow('Email', f.email)}
+      ${fieldRow('ABC-ID/ Apaar Id', f.abc_id)}
+      ${fieldRow('Student Mobile', f.student_mobile)}
+      ${fieldRow('Whatsapp', f.whatsapp)}
+      ${fieldRow('Parents No.', f.parents_mobile)}
+      ${fieldRow('Parents Whatsapp', f.parents_whatsapp)}
+      ${fieldRow('Submitted by', f.clerk_name)}
+      ${fieldRow('Registration No.', f.reg_no)}
+    `;
+
+    document.getElementById('regNoInput').value = f.reg_no || '';
+    document.getElementById('remarkInput').value = '';
+    document.getElementById('modalError').textContent = '';
+    document.getElementById('modalSuccess').textContent = '';
+
+    document.getElementById('approveBlock').style.display = f.status === 'approved' ? 'none' : 'block';
+
+    document.getElementById('modalOverlay').style.display = 'flex';
+    loadAdminDocuments(f);
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+    currentId = null;
+  }
+
+  async function approveCurrent() {
+    if (!currentId) return;
+
+    const confirmed = confirm(
+      'FINAL ADMISSION APPROVAL\n\n' +
+      'Admin has final authority to approve this admission.\n\n' +
+      'Document verification may contain Pending, Missing or Invalid documents.\n\n' +
+      'After approval, the student will become eligible for ID Card generation.\n\n' +
+      'Do you want to approve this admission?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const result = await api(`/forms/${currentId}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reg_no: document.getElementById('regNoInput').value.trim() })
+      });
+
+      document.getElementById('modalError').textContent = '';
+      document.getElementById('modalSuccess').textContent =
+        result.document_issues_overridden > 0
+          ? `Admission approved by Admin final authority. ${result.document_issues_overridden} document issue(s) were overridden. Student is eligible for ID Card generation.`
+          : 'Admission approved successfully. Student is eligible for ID Card generation.';
+
+      await loadList();
+      setTimeout(loadNotifications, 1000);
+      setTimeout(closeModal, 1400);
+    } catch (e) {
+      document.getElementById('modalError').textContent = e.message;
+    }
+  }
+
+  async function rejectCurrent() {
+    if (!currentId) return;
+    const remark = document.getElementById('remarkInput').value.trim();
+    if (!remark) {
+      document.getElementById('modalError').textContent = 'Please enter a remark explaining the rejection.';
+      return;
+    }
+    try {
+      await api(`/forms/${currentId}/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ remark })
+      });
+      document.getElementById('modalSuccess').textContent = 'Rejected.';
+      await loadList();
+      setTimeout(loadNotifications, 1000);
+      setTimeout(closeModal, 700);
+    } catch (e) {
+      document.getElementById('modalError').textContent = e.message;
+    }
+  }
+
+  async function loadClerks() {
+    const { clerks } = await api('/admin/clerks');
+    const body = document.getElementById('clerkBody');
+    body.innerHTML = clerks.length ? clerks.map(c => `
+      <tr>
+        <td>${escapeHtml(c.full_name || '—')}</td>
+        <td>${escapeHtml(c.username)}</td>
+        <td><span class="badge ${c.active ? 'approved' : 'rejected'}">${c.active ? 'Active' : 'Disabled'}</span></td>
+        <td>${c.forms_count}</td>
+        <td>
+          <div class="btn-row">
+            <button class="btn secondary" onclick="toggleClerk(${c.id})">${c.active ? 'Disable' : 'Enable'}</button>
+            <button class="btn secondary" onclick="resetClerkPassword(${c.id}, '${escapeAttr(c.username)}')">Reset Password</button>
+          </div>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="5">No clerks found.</td></tr>';
+  }
+
+  function openAddClerk() {
+    document.getElementById('clerkError').textContent = '';
+    document.getElementById('clerkModal').style.display = 'flex';
+  }
+  function closeAddClerk() { document.getElementById('clerkModal').style.display = 'none'; }
+
+  async function createClerk() {
+    const full_name = document.getElementById('clerkName').value.trim();
+    const username = document.getElementById('clerkUsername').value.trim();
+    const password = document.getElementById('clerkPassword').value;
+    try {
+      await api('/admin/clerks', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ full_name, username, password })
+      });
+      document.getElementById('clerkName').value = '';
+      document.getElementById('clerkUsername').value = '';
+      document.getElementById('clerkPassword').value = '';
+      closeAddClerk(); await loadClerks();
+    } catch(e) { document.getElementById('clerkError').textContent = e.message; }
+  }
+
+  async function toggleClerk(id) {
+    if (!confirm('Change this clerk account status?')) return;
+    await api(`/admin/clerks/${id}/toggle`, { method:'POST' });
+    loadClerks();
+  }
+
+  async function resetClerkPassword(id, username) {
+    const password = prompt(`Enter a new password for ${username} (minimum 8 characters):`);
+    if (password === null) return;
+    try {
+      await api(`/admin/clerks/${id}/reset-password`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ password })
+      });
+      alert('Password reset successfully.');
+    } catch(e) { alert(e.message); }
+  }
+
+
+  async function loadAdminDocuments(formData) {
+    const expected = getDocumentList(formData.admission_category);
+    const {documents} = await api(`/v2/documents/${formData.id}`);
+    const statusMap = Object.fromEntries(documents.map(d => [d.document_name, d]));
+    let completed = 0;
+    document.getElementById('adminDocumentList').innerHTML = expected.map(name => {
+      const d = statusMap[name] || {verification_status:'pending', remark:''};
+      const ok = ['verified','not_applicable'].includes(d.verification_status);
+      if (ok) completed++;
+      const symbol = d.verification_status === 'verified' ? '✓' : d.verification_status === 'not_applicable' ? 'N/A' : '•';
+      const color = d.verification_status === 'verified' ? '#198754' : d.verification_status === 'missing' ? '#b00020' : '#666';
+      return `<div style="display:grid;grid-template-columns:28px 1.3fr 130px 1.5fr;gap:8px;padding:6px;border-bottom:1px solid #eee;align-items:center;">
+        <b style="color:${color};font-size:16px;">${symbol}</b>
+        <span>${escapeHtml(name)}</span>
+        <span style="color:${color};font-weight:700;">${escapeHtml(d.verification_status.replace('_',' ').toUpperCase())}</span>
+        <span>${escapeHtml(d.remark || '—')}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('docSummary').textContent = `Verification complete: ${completed} / ${expected.length} documents (Verified or Not Applicable)`;
+  }
+
+  async function loadV2Dashboard() {
+    const data = await api('/v2/dashboard');
+    const capOrder = ['CAP-I','CAP-II','CAP-III','CAP-IV','Against CAP','Institute Level'];
+    document.getElementById('capStats').innerHTML = capOrder.map(name =>
+      `<div class="cap-stat"><span>${name}</span><strong>${data.capStats[name] || 0}</strong></div>`
+    ).join('');
+
+    document.getElementById('seatTracker').innerHTML = data.seats.length ? data.seats.map(s => {
+      const percent = s.intake ? Math.min(100, Math.round((s.admitted / s.intake) * 100)) : 0;
+      return `<div class="seat-card">
+        <div class="seat-title"><strong>${escapeHtml(s.course)}</strong><span>${escapeHtml(s.academic_year)}</span></div>
+        <div class="seat-meta">${categoryLabel(s.admission_category)} · ${s.admitted} / ${s.intake} filled · ${s.vacant} vacant</div>
+        <div class="seat-track"><div class="seat-fill" style="width:${percent}%"></div></div>
+      </div>`;
+    }).join('') : '<p class="muted-text">No seat intake configured yet.</p>';
+  }
+
+  async function saveSeatIntake() {
+    try {
+      await api('/v2/seats', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          academic_year: document.getElementById('seatYear').value.trim(),
+          admission_category: document.getElementById('seatPortal').value,
+          course: document.getElementById('seatCourse').value.trim(),
+          intake: Number(document.getElementById('seatIntake').value)
+        })
+      });
+      await Promise.all([loadV2Dashboard(), loadAudit()]);
+    } catch(e) { alert(e.message); }
+  }
+
+  async function loadAudit() {
+    const {logs} = await api('/v2/audit');
+    document.getElementById('auditLog').innerHTML = logs.length ? logs.slice(0,50).map(l =>
+      `<div class="audit-item"><strong>${escapeHtml(l.username || 'System')}</strong> · ${escapeHtml(l.action)}
+       ${l.admission_id ? ` · Admission #${l.admission_id}` : ''}
+       <span>${fmtDate(l.created_at)}</span>
+       ${l.details ? `<small>${escapeHtml(l.details)}</small>` : ''}</div>`
+    ).join('') : '<p class="muted-text">No activity recorded yet.</p>';
+  }
+
+
+  function notificationEventLabel(type) {
+    return ({
+      FORM_SUBMITTED:'Form Submitted',
+      DOCUMENTS_PENDING:'Documents Pending / Missing',
+      ADMISSION_APPROVED:'Admission Approved',
+      ADMISSION_REJECTED:'Admission Rejected'
+    })[type] || type;
+  }
+
+  async function loadNotifications() {
+    try {
+      const data = await api('/notifications?limit=200');
+      const smtp = document.getElementById('smtpStatus');
+      smtp.textContent = data.smtp_configured
+        ? 'Email SMTP is configured and automatic notifications are enabled.'
+        : 'SMTP is NOT configured. Email attempts will be recorded as FAILED until .env is configured.';
+      smtp.className = data.smtp_configured ? 'muted-text smtp-ok' : 'muted-text smtp-warning';
+
+      const body = document.getElementById('notificationBody');
+      body.innerHTML = data.notifications.length ? data.notifications.map(n => `
+        <tr>
+          <td>${escapeHtml(n.student_name || '—')}</td>
+          <td>${escapeHtml(notificationEventLabel(n.event_type))}</td>
+          <td>Email</td>
+          <td><span class="notification-status ${escapeAttr(n.status)}">${escapeHtml(String(n.status || '').toUpperCase())}</span></td>
+          <td>${escapeHtml(n.recipient || '—')}</td>
+          <td>${escapeHtml(fmtDate(n.sent_at || n.created_at))}</td>
+          <td class="notification-error" title="${escapeAttr(n.error_details || '')}">${escapeHtml(n.error_details || '—')}</td>
+          <td><button class="btn secondary" onclick="resendNotification(${n.id})">Resend Email</button></td>
+        </tr>`).join('') : '<tr><td colspan="8">No email notifications recorded yet.</td></tr>';
+    } catch (e) {
+      document.getElementById('notificationBody').innerHTML =
+        `<tr><td colspan="8">Error: ${escapeHtml(e.message)}</td></tr>`;
+    }
+  }
+
+  async function resendNotification(id) {
+    if (!confirm('Resend this email notification?')) return;
+    try {
+      await api(`/notifications/${id}/resend`, { method:'POST' });
+      alert('Email sent successfully.');
+    } catch (e) {
+      alert('Email could not be sent: ' + e.message);
+    } finally {
+      await loadNotifications();
+    }
+  }
+
+  (async () => {
+    currentUser = await requireUser('admin');
+    if (!currentUser) return;
+    document.getElementById('whoami').textContent = `${currentUser.full_name || currentUser.username} (Admin)`;
+    await Promise.all([loadList(), loadClerks(), loadV2Dashboard(), loadAudit(), loadNotifications()]);
+  })();
+</script>
+</body>
+</html>

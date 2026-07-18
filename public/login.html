@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login — College of Engineering, Ambajogai</title>
+
+<link rel="stylesheet" href="/css/shared.css">
+
+</head>
+
+<body class="app-body">
+
+<div class="login-wrap">
+
+  <div class="login-container">
+
+   <!-- LEFT SIDE -->
+<div class="college-section">
+
+  <div class="college-overlay">
+
+    <img
+      src="/images/college-logo.png"
+      alt="College Logo"
+      class="college-logo"
+    >
+
+    <h1>College of Engineering</h1>
+
+    <h2>Ambajogai</h2>
+
+    <p>
+      Mahatma Basaveshwar Education Society
+    </p>
+
+    <div class="portal-text">
+      Admission Management Portal
+    </div>
+
+  </div>
+
+</div>
+
+
+    <!-- RIGHT SIDE -->
+    <form class="login-card" id="loginForm">
+
+      <h2>Admission Portal</h2>
+
+      <p class="login-subtitle">
+        College of Engineering, Ambajogai
+      </p>
+
+      <label>Username</label>
+
+      <input
+        type="text"
+        id="username"
+        autocomplete="username"
+        required
+      >
+
+
+      <label>Password</label>
+
+      <input
+        type="password"
+        id="password"
+        autocomplete="current-password"
+        required
+      >
+
+
+      <button type="submit" class="btn">
+        Log In
+      </button>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<div class="footer-watermark">
+    Developed & Maintained by
+    <strong>Asst. Prof. S. S. Waghmare</strong>
+    <p>| Department of Computer Science & Engineering
+    | © 2026 MBES College ERP</p>
+</div>
+<script>
+
+document
+.getElementById('loginForm')
+.addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  const username =
+  document.getElementById('username').value.trim();
+
+  const password =
+  document.getElementById('password').value;
+
+  const errorMsg =
+  document.getElementById('errorMsg');
+
+  errorMsg.textContent = '';
+
+  try {
+
+    const res = await fetch('/api/auth/login', {
+
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        username,
+        password
+      })
+
+    });
+
+
+    const data = await res.json();
+
+
+    if (!res.ok) {
+
+      throw new Error(
+        data.error || 'Login failed'
+      );
+
+    }
+
+
+    window.location.href =
+      data.user.role === 'admin'
+      ? '/admin.html'
+      : '/clerk.html';
+
+
+  } catch (err) {
+
+    errorMsg.textContent = err.message;
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

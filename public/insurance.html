@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance Proposal Form</title>
+<link rel="stylesheet" href="/css/shared.css">
+<style>
+:root{--ink:#111;--line:#222}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;font-family:Arial,sans-serif;color:var(--ink)}
+.toolbar{max-width:1100px;margin:18px auto;background:#fff;padding:14px;border-radius:10px;display:flex;gap:10px;align-items:end;flex-wrap:wrap;box-shadow:0 2px 10px #0001}
+.toolbar .field{min-width:190px}.toolbar label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.toolbar select,.toolbar input{width:100%;padding:9px;border:1px solid #bbb;border-radius:6px}.toolbar button,.toolbar a{border:0;border-radius:6px;padding:10px 14px;background:#8b1e3f;color:#fff;text-decoration:none;cursor:pointer}.toolbar .secondary{background:#555}
+.sheet{width:794px;min-height:1123px;margin:18px auto;background:#fff;padding:44px 54px 55px;box-shadow:0 4px 20px #0002;position:relative}
+.ins-head{display:grid;grid-template-columns:190px 1fr;align-items:center;border-bottom:2px solid #222;padding-bottom:7px}.brand-box{display:flex;align-items:center;gap:8px}.brand-mark{font-size:48px;font-weight:900;line-height:1}.brand-text{font-family:Georgia,serif;font-size:16px}.company{text-align:left;font-family:Georgia,serif}.company h1{font-size:21px;margin:0 0 3px}.company h2{font-size:13px;margin:0 0 5px}.company p{font-size:10px;margin:1px 0}
+.policy{text-align:center;font-family:Georgia,serif;font-weight:700;font-size:15px;margin-top:5px}.policy-sub{text-align:center;font-family:Georgia,serif;font-size:8px}.proposal{text-align:center;margin:4px 0 10px}.proposal span{background:#444;color:#fff;padding:2px 8px;font-weight:700;font-size:13px}.college-line{font-family:Georgia,serif;font-size:12px;margin:8px 0 17px;border-bottom:1px solid #333;padding-bottom:6px}.college-line b{font-weight:400}.college-line span{font-weight:700;margin-left:8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Georgia,serif}th,td{border:1px solid var(--line);padding:3px 5px}th{text-align:center;font-size:10px;height:39px;font-weight:500}td{font-size:10px;height:28px;vertical-align:middle}.c-sr{width:38px;text-align:center}.c-name{width:300px}.c-age{width:58px;text-align:center}.c-guardian{width:245px}.c-rel{width:95px;text-align:center}
+.sign{text-align:right;font-family:Georgia,serif;font-size:11px;margin-top:7px;line-height:3.4}.watermark{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) rotate(-18deg);font-size:76px;font-weight:800;color:rgba(0,0,0,.045);pointer-events:none;white-space:nowrap}
+.empty{text-align:center;color:#777;padding:20px}.cell-edit{width:100%;border:0;background:transparent;font:inherit;font-family:Georgia,serif;text-transform:uppercase;outline:none;padding:0}.cell-edit.center{text-align:center}.cell-edit:focus{background:#fff8d9}.edit-note{max-width:794px;margin:0 auto -8px;color:#666;font-size:12px;text-align:right}
+@media print{body{background:#fff}.edit-note{display:none}.cell-edit{background:transparent!important}.toolbar{display:none!important}.sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:12mm 14mm 14mm;page-break-after:always}.sheet:last-child{page-break-after:auto}}
+.page-number {
+  position: absolute;
+  bottom: 12mm;
+  left: 14mm;
+  font-family: Georgia, serif;
+  font-size: 8px;
+  color: #333;
+}
+
+
+@media print {
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+
+  .toolbar,
+  .edit-note {
+    display: none !important;
+  }
+
+
+  #pages {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+
+  .sheet {
+
+    width: 210mm !important;
+
+    height: 297mm !important;
+
+    min-height: 297mm !important;
+
+    margin: 0 !important;
+
+    padding: 12mm 14mm 14mm !important;
+
+    box-shadow: none !important;
+
+    overflow: hidden;
+
+    position: relative;
+
+    break-after: page;
+
+    page-break-after: always;
+
+  }
+
+
+  .sheet:last-child {
+
+    break-after: auto;
+
+    page-break-after: auto;
+
+  }
+
+
+  table {
+
+    page-break-inside: avoid;
+
+    break-inside: avoid;
+
+  }
+
+
+  tr {
+
+    page-break-inside: avoid;
+
+    break-inside: avoid;
+
+  }
+
+
+  .cell-edit {
+
+    background: transparent !important;
+
+    border: 0 !important;
+
+    box-shadow: none !important;
+
+  }
+
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="field"><label>Academic Year</label><select id="academicYear"><option value="">Select Year</option></select></div>
+  <div class="field"><label>College Name</label><input id="collegeName" value="Mahatma Basaweshar Education Society's College of Engineering, Ambajogai"></div>
+  <button onclick="loadStudents()">Insert All Students</button>
+  <button class="secondary" onclick="window.print()">Print</button>
+  <a class="secondary" href="/admin.html">← Admin Dashboard</a>
+</div>
+<div class="edit-note">Loaded student details are editable before printing.</div><div id="pages"><div class="sheet"><div class="empty">Select academic year and click <b>Insert All Students</b>.</div></div></div>
+<script src="/js/api.js"></script>
+<script>
+const ROWS_PER_PAGE = 25;
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function calculateAge(dob){
+  if(!dob) return '';
+  const d = new Date(dob);
+  if(Number.isNaN(d.getTime())) return '';
+  const today = new Date();
+  let age = today.getFullYear() - d.getFullYear();
+  const m = today.getMonth() - d.getMonth();
+  if(m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+  return age >= 0 ? age : '';
+}
+
+function pageHtml(rows, pageIndex, totalPages) {
+
+  const startSerial = (pageIndex * ROWS_PER_PAGE) + 1;
+
+  const blankCount = Math.max(
+    0,
+    ROWS_PER_PAGE - rows.length
+  );
+
+  const dataRows = rows.map((a, rowIndex) => {
+
+    const serialNumber = startSerial + rowIndex;
+
+    return `
+      <tr>
+        <td class="c-sr">
+          ${serialNumber}
+        </td>
+
+        <td class="c-name">
+          <input
+            class="cell-edit"
+            value="${esc(a.student_name).toUpperCase()}"
+          >
+        </td>
+
+        <td class="c-age">
+          <input
+            class="cell-edit center"
+            value="${calculateAge(a.dob)}"
+          >
+        </td>
+
+        <td class="c-guardian">
+          <input
+            class="cell-edit"
+            value="${esc(a.guardian_name).toUpperCase()}"
+          >
+        </td>
+
+        <td class="c-rel">
+          <input
+            class="cell-edit center"
+            value="${esc(a.guardian_relationship).toUpperCase()}"
+          >
+        </td>
+      </tr>
+    `;
+
+  }).join('');
+
+
+  const blanks = Array.from(
+    { length: blankCount },
+    () => `
+      <tr>
+        <td class="c-sr"></td>
+        <td class="c-name"></td>
+        <td class="c-age"></td>
+        <td class="c-guardian"></td>
+        <td class="c-rel"></td>
+      </tr>
+    `
+  ).join('');
+
+
+  return `
+    <section class="sheet">
+
+      <div class="watermark">
+        SPECIMEN
+      </div>
+
+
+      <!-- ===============================
+           INSURANCE COMPANY HEADER
+      ================================ -->
+
+      <div class="ins-head">
+
+        <div class="brand-box">
+
+          <div class="brand-mark">
+            N
+          </div>
+
+          <div class="brand-text">
+            नेशनल इंश्योरन्स
+            <br>
+            <b>National Insurance</b>
+          </div>
+
+        </div>
+
+
+        <div class="company">
+
+          <h1>
+            NATIONAL INSURANCE COMPANY LIMITED
+          </h1>
+
+          <h2>
+            (KOLHAPUR BUSINESS OFFICE)
+          </h2>
+
+          <p>
+            205, B-2, 'E' Ward, Cosmos Commercial Complex,
+            New Shahupuri, Station Road,
+          </p>
+
+          <p>
+            Kolhapur - 416 001.
+            Mob.: 9822049559, 9822015355
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- ===============================
+           POLICY TITLE
+      ================================ -->
+
+      <div class="policy">
+        AMARTYA SHIKSHA YOJANA POLICY &amp;
+        STUDENT ACCIDENT INSURANCE POLICY
+      </div>
+
+
+      <div class="policy-sub">
+
+        For the Courses of 1st year Engineering,
+        Direct 2nd year Engineering,
+        1st year Diploma,
+        Direct 2nd year Diploma,
+        M.B.A., M.C.A., H.M.C.T.,
+        B.Arch, M.Arch, B.Pharm.,
+
+        <br>
+
+        Director 2nd year B. Pharm.,
+        M. Pharm.,
+        Pharma D,
+        B.Des. in the State of Maharashtra
+
+      </div>
+
+
+      <!-- ===============================
+           PROPOSAL FORM
+      ================================ -->
+
+      <div class="proposal">
+
+        <span>
+          PROPOSAL FORM
+        </span>
+
+      </div>
+
+
+      <!-- ===============================
+           COLLEGE NAME
+      ================================ -->
+
+      <div class="college-line">
+
+        NAME OF THE COLLEGE
+
+        <span>
+          ${esc(collegeName.value)}
+        </span>
+
+      </div>
+
+
+      <!-- ===============================
+           STUDENT TABLE
+      ================================ -->
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th class="c-sr">
+              Sr.
+              <br>
+              No.
+            </th>
+
+            <th class="c-name">
+              NAME OF THE STUDENT
+            </th>
+
+            <th class="c-age">
+              AGE OF
+              <br>
+              STUDENT
+            </th>
+
+            <th class="c-guardian">
+              NAME OF THE EARNING PARENT/
+              <br>
+              LEGAL GUARDIAN IF ANY
+            </th>
+
+            <th class="c-rel">
+              RELATIONSHIP
+              <br>
+              WITH STUDENT
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          ${dataRows}
+
+          ${blanks}
+
+        </tbody>
+
+      </table>
+
+
+      <!-- ===============================
+           SIGNATURE
+      ================================ -->
+
+      <div class="sign">
+
+        Seal &amp; Sign
+
+        <br>
+
+        Principal of the College
+
+      </div>
+
+
+      <!-- ===============================
+           PAGE NUMBER
+      ================================ -->
+
+      <div class="page-number">
+
+        Page ${pageIndex + 1} of ${totalPages}
+
+      </div>
+
+    </section>
+  `;
+}
+
+async function loadYears(){
+  const d = await api('/insurance/years');
+  academicYear.innerHTML = '<option value="">Select Year</option>' + d.years.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join('');
+}
+
+async function loadStudents() {
+
+  const year = academicYear.value;
+
+  if (!year) {
+
+    return alert(
+      'Please select Academic Year.'
+    );
+
+  }
+
+
+  try {
+
+    const d = await api(
+      '/insurance/students?academic_year=' +
+      encodeURIComponent(year)
+    );
+
+
+    if (!d.students || !d.students.length) {
+
+      pages.innerHTML = `
+
+        <div class="sheet">
+
+          <div class="empty">
+
+            No approved admissions found for
+
+            <b>
+              ${esc(year)}
+            </b>.
+
+          </div>
+
+        </div>
+
+      `;
+
+      return;
+
+    }
+
+
+    /*
+     * Divide students into groups.
+     *
+     * Example:
+     *
+     * 1 - 25
+     * 26 - 50
+     * 51 - 75
+     */
+
+    const chunks = [];
+
+
+    for (
+      let i = 0;
+      i < d.students.length;
+      i += ROWS_PER_PAGE
+    ) {
+
+      chunks.push(
+
+        d.students.slice(
+          i,
+          i + ROWS_PER_PAGE
+        )
+
+      );
+
+    }
+
+
+    /*
+     * Generate one A4 insurance form
+     * for every student group.
+     */
+
+    pages.innerHTML = chunks
+      .map(
+        (studentRows, pageIndex) =>
+
+          pageHtml(
+
+            studentRows,
+
+            pageIndex,
+
+            chunks.length
+
+          )
+
+      )
+      .join('');
+
+
+    console.log(
+      'Insurance students:',
+      d.students.length
+    );
+
+
+    console.log(
+      'Insurance pages:',
+      chunks.length
+    );
+
+
+    alert(
+      d.students.length +
+      ' students loaded successfully.\n\n' +
+      chunks.length +
+      ' insurance page(s) generated.'
+    );
+
+
+  }
+  catch (error) {
+
+    console.error(
+      'Insurance form error:',
+      error
+    );
+
+
+    alert(
+      error.message ||
+      'Could not load insurance students.'
+    );
+
+  }
+
+}
+
+(async()=>{const u=await requireUser('admin');if(!u)return;await loadYears();})();
+</script>
+</body>
+</html>

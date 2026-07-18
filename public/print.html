@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Print Admission Form</title>
+<link rel="stylesheet" href="/css/shared.css">
+</head>
+<body class="app-body">
+
+  <div class="toolbar no-print" style="max-width:850px;margin:14px auto;display:flex;justify-content:flex-end;">
+    <button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <div id="printStatus" style="max-width:850px;margin:0 auto 8px;text-align:center;font:700 15px Arial;color:#8b1e3f;"></div>
+  <form class="sheet" id="admissionForm" style="margin-top:0;position:relative;">
+
+    <div class="head">
+      <div class="head-top">
+        <div class="emblem"><img src="/images/logo.png" alt="College Logo"></div>
+        <div class="head-text">
+          <p class="society">MAHATMA BASAVESHWAR EDUCATION SOCIETY'S</p>
+          <p class="college">COLLEGE OF ENGINEERING</p>
+          <p class="addr">AMBAJOGAI – 431517</p>
+          <p class="addr2">DIST : BEED (MAHARASHTRA)</p>
+          <p class="portal-name" id="portalName"></p>
+        </div>
+        <div class="photo-box" id="photoBox">Photo</div>
+      </div>
+
+      <div class="head-bottom">
+        <div class="office-use-box">
+          <div class="ou-title">For Office Use :</div>
+          <table>
+            <tr><td class="ou-label">Permanent Registration Number</td><td><input type="text" name="reg_no" disabled></td></tr>
+            <tr><td class="ou-label">Course</td><td><select name="course" id="courseSelect" disabled></select></td></tr>
+            <tr><td class="ou-label">Type of Admission</td><td><input type="text" name="admission_type" disabled></td></tr>
+            <tr><td class="ou-label">Receipt No./Date</td><td><input type="text" name="receipt_no" disabled></td></tr>
+          </table>
+        </div>
+        <div class="signature-area">
+          <div class="sign-box"></div>
+          <div class="sign-label">Signature of Candidate</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Personal Information : <span class="section-note">(As printed on HSC Marks Memo) IN BLOCK LETTERS</span></p>
+
+    <div class="name-row">
+      <div class="field"><input type="text" name="surname" disabled><label>SURNAME</label></div>
+      <div class="field"><input type="text" name="first_name" disabled><label>NAME</label></div>
+      <div class="field"><input type="text" name="father_name" disabled><label>FATHER NAME</label></div>
+      <div class="field"><input type="text" name="mother_name" disabled><label>MOTHER NAME</label></div>
+    </div>
+
+    <div class="name-row">
+      <div class="field"><select name="gender" id="genderSelect" disabled></select><label>GENDER</label></div>
+      <div class="field"><input type="date" name="dob" disabled><label>DATE OF BIRTH</label></div>
+      <div class="field"><select name="category" id="categorySelect" disabled></select><label>CATEGORY</label></div>
+    </div>
+
+    <p class="addr-title">INSURANCE / GUARDIAN DETAILS:</p>
+    <div class="name-row">
+      <div class="field"><input type="text" name="insurance_guardian_name" disabled><label>EARNING PARENT / GUARDIAN NAME</label></div>
+      <div class="field"><input type="text" name="insurance_guardian_relationship" disabled><label>RELATIONSHIP WITH STUDENT</label></div>
+    </div>
+
+    <p class="addr-title">POSTAL/CORRESPONDENCE ADDRESS:</p>
+
+    <div class="addr-two-col">
+      <div class="addr-col">
+        <div class="grid-fields">
+          <label>Place :</label><input type="text" name="place" disabled>
+          <label>Taluka:</label><input type="text" name="taluka" disabled>
+          <label>District:</label><input type="text" name="district" disabled>
+          <label>State:</label><input type="text" name="state" disabled>
+          <label>Pin code:</label><input type="text" name="pincode" disabled>
+          <label>Aadhar No:</label><input type="text" name="aadhar" disabled>
+        </div>
+      </div>
+      <div class="addr-col">
+        <div class="grid-fields">
+          <label>Email-id:</label><input type="email" name="email" disabled>
+          <label>ABC-ID/ Apaar Id:</label><input type="text" name="abc_id" disabled>
+          <label>Student Mobile No. :</label><input type="tel" name="student_mobile" disabled>
+          <label>Whatsapp No. :</label><input type="tel" name="whatsapp" disabled>
+          <label>Parents No. :</label><input type="tel" name="parents_mobile" disabled>
+          <label>Parents Whatsapp No. :</label><input type="tel" name="parents_whatsapp" disabled>
+        </div>
+      </div>
+    </div>
+
+    <div id="docChecklist"></div>
+
+    <div class="footer-sign">
+      <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Staff I/C</div></div>
+      <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Admission I/C</div></div>
+      <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Principal</div></div>
+    </div>
+
+  </form>
+
+  <div id="page2Wrap"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/form-shared.js"></script>
+<script>
+  const form = document.getElementById('admissionForm');
+  const params = new URLSearchParams(window.location.search);
+  const formId = params.get('id');
+
+  (async () => {
+    const user = await requireUser();
+    if (!user) return;
+    if (!formId) { document.body.innerHTML = '<p style="padding:20px;font-family:Arial">Missing form id.</p>'; return; }
+
+    try {
+      const { form: f } = await api(`/forms/${formId}`);
+      document.getElementById('courseSelect').innerHTML = renderCourseOptions(f.admission_category, f.course);
+      document.getElementById('genderSelect').innerHTML = renderSimpleOptions(GENDER_OPTIONS, f.gender);
+      document.getElementById('categorySelect').innerHTML = renderSimpleOptions(CATEGORY_OPTIONS, f.category);
+     for (const el of form.elements) {
+
+    if (!el.name) continue;
+
+    let value = f[el.name];
+
+    if (value === undefined || value === null) continue;
+
+    if (el.type === "date") {
+        value = String(value).split("T")[0];
+    }
+
+    el.value = value;
+}
+      if (f.photo_path) {
+        document.getElementById('photoBox').innerHTML = `<img src="${f.photo_path}" alt="Candidate photo">`;
+      }
+      document.getElementById('portalName').textContent = shortCategoryLabel(f.admission_category);
+      const docData = await api(`/v2/documents/${formId}`);
+      document.getElementById('docChecklist').innerHTML = renderDocChecklist(f.admission_category, docData.documents || []);
+      document.getElementById('printStatus').textContent = f.status === 'approved' ? 'ADMISSION CONFIRMED' : 'PROVISIONAL ADMISSION FORM — FINAL ADMIN APPROVAL PENDING';
+      document.getElementById('page2Wrap').innerHTML = renderUndertakingPage();
+    } catch (e) {
+      document.body.innerHTML = '<p style="padding:20px;font-family:Arial">Could not load this application: ' + e.message + '</p>';
+    }
+  })();
+</script>
+</body>
+</html>

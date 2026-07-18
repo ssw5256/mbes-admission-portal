@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clerk Dashboard — Admission Portal</title>
+<link rel="stylesheet" href="/css/shared.css">
+</head>
+<body class="app-body">
+
+  <div class="topbar">
+    <h1>College of Engineering, Ambajogai — Clerk Dashboard</h1>
+    <div class="btn-row">
+      <span class="who" id="whoami"></span>
+      <button onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="btn-row" style="justify-content:space-between;">
+        <div><strong id="countLabel">Your submissions</strong></div>
+        <button class="btn" onclick="window.location.href='/form.html'">+ New Admission Form</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="list" id="listTable">
+        <thead>
+          <tr>
+            <th>Name</th><th>Course</th><th>Portal</th><th>Mobile</th><th>Status</th><th>Submitted</th><th>Remark</th>
+          </tr>
+        </thead>
+        <tbody id="listBody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<script src="/js/api.js"></script>
+<script src="/js/form-shared.js"></script>
+<script>
+  let currentUser = null;
+
+  async function logout() {
+    await api('/auth/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  }
+
+  function fmtDate(s){
+    if(!s) return '';
+    return new Date(s.replace(' ', 'T') + 'Z').toLocaleString();
+  }
+
+  async function loadList() {
+    const { forms } = await api('/forms');
+    const body = document.getElementById('listBody');
+    document.getElementById('countLabel').textContent = `Your submissions (${forms.length})`;
+
+    if (forms.length === 0) {
+      body.innerHTML = '<tr><td colspan="7">No submissions yet. Click "New Admission Form" to add one.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = forms.map(f => `
+      <tr onclick="window.location.href='/form.html?id=${f.id}'">
+        <td>${[f.surname, f.first_name].filter(Boolean).join(' ') || '—'}</td>
+        <td>${f.course || '—'}</td>
+        <td><span class="cat-tag">${categoryLabel(f.admission_category)}</span></td>
+        <td>${f.student_mobile || '—'}</td>
+        <td>${statusBadge(f.status)}</td>
+        <td>${fmtDate(f.created_at)}</td>
+        <td>${f.remark ? f.remark : '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  (async () => {
+    currentUser = await requireUser('clerk');
+    if (!currentUser) return;
+    document.getElementById('whoami').textContent = `${currentUser.full_name || currentUser.username} (Clerk)`;
+    loadList();
+  })();
+</script>
+</body>
+</html>

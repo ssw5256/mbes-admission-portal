@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admission Form — College of Engineering, Ambajogai</title>
+<link rel="stylesheet" href="/css/shared.css">
+<style>
+  .page-wrap{ padding: 20px 12px 80px; }
+  .toolbar{
+    max-width: 850px; margin: 0 auto 14px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    font-family: Arial, sans-serif;
+  }
+  .toolbar .status-line{ font-size:13px; }
+  .banner{
+    max-width:850px; margin:0 auto 10px; padding:10px 14px; border-radius:6px;
+    font-family:Arial, sans-serif; font-size:13.5px; display:none;
+  }
+  .banner.rejected{ display:block; background:#f8d7da; color:#a3123a; }
+  .banner.approved{ display:block; background:#d4edda; color:#1e6b2e; }
+  .picker-wrap{ max-width:520px; margin:60px auto; font-family:Arial, sans-serif; }
+</style>
+</head>
+<body class="app-body">
+
+  <div class="topbar no-print">
+    <h1>College of Engineering, Ambajogai — Admission Form</h1>
+    <div class="btn-row">
+      <span class="who" id="whoami"></span>
+      <button onclick="window.location.href='/clerk.html'">Back to dashboard</button>
+    </div>
+  </div>
+
+  <!-- Shown only when starting a NEW form without a portal chosen yet -->
+  <div class="picker-wrap no-print" id="pickerWrap" style="display:none;">
+    <div class="card">
+      <h3 style="margin-top:0;">Choose the admission portal</h3>
+      <div class="portal-picker">
+        <button class="portal-option" data-cat="be_btech_hsc">
+          <div class="t">BE / B.Tech — First Year (through HSC)</div>
+          <div class="d">Standard first-year engineering admission</div>
+        </button>
+        <button class="portal-option" data-cat="be_btech_diploma_2nd_year">
+          <div class="t">BE / B.Tech — Direct Second Year (through Diploma)</div>
+          <div class="d">Lateral entry for diploma holders</div>
+        </button>
+        <button class="portal-option" data-cat="me_mtech">
+          <div class="t">ME / M.Tech (through Degree)</div>
+          <div class="d">Postgraduate admission — includes extra document requirements</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap" id="formWrap" style="display:none;">
+    <div class="toolbar no-print">
+      <div class="status-line" id="statusLine"></div>
+      <div class="btn-row">
+        <button class="btn secondary" id="saveDraftBtn">Save</button>
+        <button class="btn" id="printBtn" style="display:none;">🖨️ Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="banner" id="rejectBanner"></div>
+
+    <form class="sheet" id="admissionForm">
+
+      <div class="head">
+        <div class="head-top">
+          <div class="emblem"><img src="/images/logo.png" alt="College Logo"></div>
+          <div class="head-text">
+            <p class="society">MAHATMA BASAVESHWAR EDUCATION SOCIETY'S</p>
+            <p class="college">COLLEGE OF ENGINEERING</p>
+            <p class="addr">AMBAJOGAI – 431517</p>
+            <p class="addr2">DIST : BEED (MAHARASHTRA)</p>
+            <p class="portal-name" id="portalName"></p>
+          </div>
+          <div class="photo-box" id="photoBox">Photo</div>
+        </div>
+
+        <div class="head-bottom">
+          <div class="office-use-box">
+            <div class="ou-title">For Office Use :</div>
+            <table>
+              <tr><td class="ou-label">Permanent Registration Number</td><td><input type="text" name="reg_no" id="regNoField" disabled placeholder="Assigned on approval"></td></tr>
+              <tr><td class="ou-label">Course</td><td><select name="course" id="courseSelect"></select></td></tr>
+              <tr>
+  <td class="ou-label">Type of Admission</td>
+  <td>
+    <select name="admission_type">
+      <option value="">-- Select Admission Type --</option>
+      <option value="CAP-I">CAP-I</option>
+      <option value="CAP-II">CAP-II</option>
+      <option value="CAP-III">CAP-III</option>
+      <option value="CAP-IV">CAP-IV</option>
+      <option value="Against CAP">Against CAP</option>
+      <option value="Institute Level">Institute Level</option>
+    </select>
+  </td>
+</tr>
+              <tr><td class="ou-label">Receipt No./Date</td><td><input type="text" name="receipt_no"></td></tr>
+            </table>
+          </div>
+          <div class="signature-area">
+            <div class="sign-box"></div>
+            <div class="sign-label">Signature of Candidate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-upload-row no-print">
+        <label><b>Upload photo (JPG/PNG, max 2MB):</b></label>
+        <input type="file" id="photoInput" accept=".jpg,.jpeg,.png">
+      </div>
+
+      <p class="section-title">Personal Information : <span class="section-note">(As printed on HSC Marks Memo) IN BLOCK LETTERS</span></p>
+
+      <div class="name-row">
+        <div class="field"><input type="text" name="surname" style="text-transform:uppercase"><label>SURNAME</label></div>
+        <div class="field"><input type="text" name="first_name" style="text-transform:uppercase"><label>NAME</label></div>
+        <div class="field"><input type="text" name="father_name" style="text-transform:uppercase"><label>FATHER NAME</label></div>
+        <div class="field"><input type="text" name="mother_name" style="text-transform:uppercase"><label>MOTHER NAME</label></div>
+      </div>
+
+      <div class="name-row">
+        <div class="field">
+          <select name="gender" id="genderSelect"></select>
+          <label>GENDER</label>
+        </div>
+        <div class="field">
+          <input type="date" name="dob">
+          <label>DATE OF BIRTH</label>
+        </div>
+        <div class="field">
+          <select name="category" id="categorySelect"></select>
+          <label>CATEGORY</label>
+        </div>
+        <div class="field">
+          <select name="blood_group">
+            <option value="">SELECT BLOOD GROUP</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+          <label>BLOOD GROUP</label>
+        </div>
+      </div>
+
+      <p class="addr-title">INSURANCE / GUARDIAN DETAILS:</p>
+      <div class="name-row">
+        <div class="field"><input type="text" name="insurance_guardian_name" style="text-transform:uppercase"><label>EARNING PARENT / GUARDIAN NAME</label></div>
+        <div class="field">
+          <select name="insurance_guardian_relationship">
+            <option value="">SELECT RELATIONSHIP</option>
+            <option value="Father">FATHER</option><option value="Mother">MOTHER</option>
+            <option value="Brother">BROTHER</option><option value="Sister">SISTER</option>
+            <option value="Uncle">UNCLE</option><option value="Aunt">AUNT</option>
+            <option value="Grandfather">GRANDFATHER</option><option value="Grandmother">GRANDMOTHER</option>
+            <option value="Legal Guardian">LEGAL GUARDIAN</option><option value="Other">OTHER</option>
+          </select>
+          <label>RELATIONSHIP WITH STUDENT</label>
+        </div>
+      </div>
+
+      <p class="addr-title">POSTAL/CORRESPONDENCE ADDRESS:</p>
+
+      <div class="addr-two-col">
+        <div class="addr-col">
+          <div class="grid-fields">
+            <label>Place :</label><input type="text" name="place">
+            <label>Taluka:</label><input type="text" name="taluka">
+            <label>District:</label><input type="text" name="district">
+            <label>State:</label><input type="text" name="state">
+            <label>Pin code:</label><input type="text" name="pincode" inputmode="numeric" minlength="6" maxlength="6" pattern="\d{6}" title="PIN Code must be exactly 6 digits">
+            <label>Aadhar No:</label><input type="text" name="aadhar" inputmode="numeric" minlength="12" maxlength="12" pattern="\d{12}" title="Aadhaar must be exactly 12 digits">
+          </div>
+        </div>
+        <div class="addr-col">
+          <div class="grid-fields">
+            <label>Email-id:</label><input type="email" name="email">
+            <label>ABC-ID/ Apaar Id:</label><input type="text" name="abc_id" inputmode="numeric" minlength="12" maxlength="12" pattern="\d{12}" title="ABC ID / APAAR ID must be exactly 12 digits">
+            <label>Student Mobile No. :</label><input type="tel" name="student_mobile" inputmode="numeric" minlength="10" maxlength="10" pattern="\d{10}" title="Mobile number must be exactly 10 digits">
+            <label>Whatsapp No. :</label><input type="tel" name="whatsapp" inputmode="numeric" minlength="10" maxlength="10" pattern="\d{10}" title="WhatsApp number must be exactly 10 digits">
+            <label>Parent's No. :</label><input type="tel" name="parents_mobile" inputmode="numeric" minlength="10" maxlength="10" pattern="\d{10}" title="Parent mobile number must be exactly 10 digits">
+            <label>Parent's Whatsapp No. :</label><input type="tel" name="parents_whatsapp" inputmode="numeric" minlength="10" maxlength="10" pattern="\d{10}" title="Parent WhatsApp number must be exactly 10 digits">
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-verify-panel no-print" id="docVerifyPanel" style="display:none;">
+        <div class="doc-verify-title">Document Verification by Clerk</div>
+        <p style="font-family:Arial,sans-serif;font-size:12px;color:#666;margin:0 0 8px;">Verify documents while filling the form. Add remarks where required, then save the complete verification once.</p>
+        <div id="documentVerificationList"></div>
+        <div class="doc-save-row"><button type="button" class="btn" id="saveDocumentsBtn">Save Document Verification</button></div>
+        <div id="documentStatusLine" style="font:12px Arial;margin-top:8px;"></div>
+      </div>
+
+      <div id="docChecklist"></div>
+
+      <div class="footer-sign">
+        <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Staff I/C</div></div>
+        <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Admission I/C</div></div>
+        <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Principal</div></div>
+      </div>
+
+    </form>
+
+    <div id="page2Wrap"></div>
+  </div>
+
+<script src="/js/api.js"></script>
+<script src="/js/form-shared.js"></script>
+<script>
+  const form = document.getElementById('admissionForm');
+  const statusLine = document.getElementById('statusLine');
+  const saveDraftBtn = document.getElementById('saveDraftBtn');
+  const printBtn = document.getElementById('printBtn');
+  const rejectBanner = document.getElementById('rejectBanner');
+  const photoBox = document.getElementById('photoBox');
+  const pickerWrap = document.getElementById('pickerWrap');
+  const formWrap = document.getElementById('formWrap');
+
+  const params = new URLSearchParams(window.location.search);
+  const formId = params.get('id');
+  let isApproved = false;
+  let category = params.get('type'); // used only when creating a new form
+  let documentRows = [];
+
+  function showForm(cat) {
+    category = cat;
+    document.getElementById('portalName').textContent = shortCategoryLabel(cat);
+    document.getElementById('courseSelect').innerHTML = renderCourseOptions(cat);
+    document.getElementById('genderSelect').innerHTML = renderSimpleOptions(GENDER_OPTIONS);
+    document.getElementById('categorySelect').innerHTML = renderSimpleOptions(CATEGORY_OPTIONS);
+    document.getElementById('docChecklist').innerHTML = renderDocChecklist(cat, documentRows);
+    document.getElementById('page2Wrap').innerHTML = renderUndertakingPage();
+    pickerWrap.style.display = 'none';
+    formWrap.style.display = 'block';
+  }
+
+  function fillForm(f) {
+    for (const el of form.elements) {
+      if (el.name && f[el.name] !== undefined && f[el.name] !== null) {
+        el.value = f[el.name];
+      }
+    }
+    if (f.photo_path) {
+      photoBox.innerHTML = `<img src="${f.photo_path}" alt="Candidate photo">`;
+    }
+    isApproved = f.status === 'approved';
+
+    if (f.status === 'rejected' && f.remark) {
+      rejectBanner.className = 'banner rejected';
+      rejectBanner.textContent = `This application was returned by the admin office: "${f.remark}". Please correct and resubmit.`;
+    } else if (f.status === 'approved') {
+      rejectBanner.className = 'banner approved';
+      rejectBanner.textContent = `This application is approved${f.reg_no ? ' — Registration No: ' + f.reg_no : ''}. It can no longer be edited.`;
+    }
+
+    statusLine.textContent = `Status: ${f.status.toUpperCase()}`;
+    printBtn.style.display = 'inline-block';
+    document.getElementById('docVerifyPanel').style.display = isApproved ? 'none' : 'block';
+
+    if (isApproved) {
+      for (const el of form.elements) el.disabled = true;
+      document.getElementById('photoInput').style.display = 'none';
+      saveDraftBtn.style.display = 'none';
+      printBtn.style.display = 'inline-block';
+    }
+  }
+
+  async function loadExisting() {
+    if (!formId) {
+      // New form — need a portal chosen first
+      if (category && ADMISSION_CATEGORIES[category]) {
+        showForm(category);
+        statusLine.textContent = 'New application (not yet submitted)';
+      } else {
+        pickerWrap.style.display = 'block';
+      }
+      return;
+    }
+    try {
+      const { form: f } = await api(`/forms/${formId}`);
+      showForm(f.admission_category);
+      fillForm(f);
+      await loadDocumentVerification(f.admission_category);
+    } catch (e) {
+      statusLine.textContent = 'Could not load this application: ' + e.message;
+    }
+  }
+
+  document.querySelectorAll('.portal-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat;
+      window.location.href = `/form.html?type=${cat}`;
+    });
+  });
+
+  function renderDocumentVerification(categoryName) {
+    const expected = getDocumentList(categoryName);
+    const statusMap = Object.fromEntries(documentRows.map(d => [d.document_name, d]));
+    document.getElementById('documentVerificationList').innerHTML = expected.map((name, index) => {
+      const d = statusMap[name] || {};
+      const status = d.verification_status || 'pending';
+      return `<div class="doc-verify-row ${status === 'verified' ? 'verified' : ''}" data-doc="${name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">
+        <div class="doc-name">${index + 1}. ${name}</div>
+        <select class="doc-status" onchange="this.closest('.doc-verify-row').classList.toggle('verified', this.value === 'verified')">
+          <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="verified" ${status === 'verified' ? 'selected' : ''}>✓ Verified</option>
+          <option value="missing" ${status === 'missing' ? 'selected' : ''}>Missing</option>
+          <option value="not_applicable" ${status === 'not_applicable' ? 'selected' : ''}>Not Applicable</option>
+        </select>
+        <input class="doc-remark" type="text" value="${String(d.remark || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" placeholder="Remark (optional / reason if missing)">
+      </div>`;
+    }).join('');
+  }
+
+  async function loadDocumentVerification(categoryName) {
+    if (!formId) return;
+    const data = await api(`/v2/documents/${formId}`);
+    documentRows = data.documents || [];
+    renderDocumentVerification(categoryName);
+    document.getElementById('docChecklist').innerHTML = renderDocChecklist(categoryName, documentRows);
+  }
+
+  document.getElementById('saveDocumentsBtn').addEventListener('click', async () => {
+    if (!formId) return alert('Save the admission form first.');
+    const button = document.getElementById('saveDocumentsBtn');
+    const status = document.getElementById('documentStatusLine');
+    const documents = [...document.querySelectorAll('.doc-verify-row')].map(row => ({
+      document_name: row.dataset.doc,
+      status: row.querySelector('.doc-status').value,
+      remark: row.querySelector('.doc-remark').value.trim()
+    }));
+    button.disabled = true;
+    status.textContent = 'Saving document verification…';
+    try {
+      await api(`/v2/documents/${formId}`, {
+        method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({documents})
+      });
+      status.textContent = '✓ Document verification saved successfully.';
+      status.style.color = '#198754';
+      await loadDocumentVerification(category);
+    } catch (e) {
+      status.textContent = 'Error: ' + e.message;
+      status.style.color = '#b00020';
+    } finally { button.disabled = false; }
+  });
+
+  // Force actual stored values to CAPITAL LETTERS as the clerk types (not just a visual
+  // effect) so dashboards, printouts, and exports all show consistent casing.
+  // Email is intentionally excluded — email addresses are commonly lowercase.
+  form.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.tagName !== 'INPUT') return;
+    if (['email', 'date', 'file', 'checkbox'].includes(el.type)) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    const upper = el.value.toUpperCase();
+    if (upper !== el.value) {
+      el.value = upper;
+      if (start !== null && el.setSelectionRange) el.setSelectionRange(start, end);
+    }
+  });
+
+  saveDraftBtn.addEventListener('click', async () => {
+    if (!form.reportValidity()) {
+      statusLine.textContent = 'Please correct the highlighted field before saving.';
+      return;
+    }
+    saveDraftBtn.disabled = true;
+    statusLine.textContent = 'Saving…';
+    try {
+      const fd = new FormData(form);
+      const photoFile = document.getElementById('photoInput').files[0];
+      if (photoFile) fd.set('photo', photoFile);
+
+      if (formId) {
+        await fetch(`/api/forms/${formId}`, { method: 'PUT', body: fd, credentials: 'same-origin' })
+          .then(async r => {
+            if (!r.ok) {
+              const data = await r.json();
+              if (r.status === 409 && data.duplicate) {
+                const d = data.duplicate;
+                throw new Error(`⚠ POSSIBLE DUPLICATE ADMISSION — Student: ${d.student || 'Existing student'} | Mobile: ${d.mobile || '—'} | An admission record already exists.`);
+              }
+              throw new Error(data.error || 'Save failed');
+            }
+          });
+        statusLine.textContent = 'Saved. Status: PENDING (resubmitted for review)';
+      } else {
+        fd.set('admission_category', category);
+        const res = await fetch('/api/forms', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 409 && data.duplicate) {
+            const d = data.duplicate;
+            throw new Error(`⚠ POSSIBLE DUPLICATE ADMISSION — Student: ${d.student || 'Existing student'} | Mobile: ${d.mobile || '—'} | An admission record already exists.`);
+          }
+          throw new Error(data.error || 'Save failed');
+        }
+        statusLine.textContent = 'Submitted for admin approval.';
+        window.location.href = `/form.html?id=${data.id}`;
+        return;
+      }
+    } catch (e) {
+      statusLine.textContent = 'Error: ' + e.message;
+    } finally {
+      saveDraftBtn.disabled = false;
+    }
+  });
+
+  printBtn.addEventListener('click', () => {
+    window.open(`/print.html?id=${formId}`, '_blank');
+  });
+
+  (async () => {
+    const user = await requireUser('clerk');
+    if (!user) return;
+    document.getElementById('whoami').textContent = `${user.full_name || user.username} (Clerk)`;
+    loadExisting();
+  })();
+
+  const sameStudentWhatsApp = document.getElementById('sameStudentWhatsApp');
+  const sameParentWhatsApp = document.getElementById('sameParentWhatsApp');
+
+  function syncSameNumber(checkbox, sourceName, targetName) {
+    const source = form.elements[sourceName];
+    const target = form.elements[targetName];
+    if (!checkbox || !source || !target) return;
+    const apply = () => {
+      if (checkbox.checked) {
+        target.value = source.value;
+        target.readOnly = true;
+        updateCompletion();
+      } else {
+        target.readOnly = false;
+      }
+    };
+    checkbox.addEventListener('change', apply);
+    source.addEventListener('input', apply);
+  }
+  syncSameNumber(sameStudentWhatsApp, 'student_mobile', 'whatsapp');
+  syncSameNumber(sameParentWhatsApp, 'parents_mobile', 'parents_whatsapp');
+
+  const completionFields = [
+    ['course','Course'], ['admission_type','Admission Type'], ['receipt_no','Receipt No.'],
+    ['surname','Surname'], ['first_name','First Name'], ['father_name',"Father's Name"],
+    ['mother_name',"Mother's Name"], ['gender','Gender'], ['dob','DOB'], ['category','Category'], ['blood_group','Blood Group'],
+    ['insurance_guardian_name','Earning Parent / Guardian Name'], ['insurance_guardian_relationship','Relationship with Student'],
+    ['place','Place'], ['taluka','Taluka'], ['district','District'], ['state','State'],
+    ['pincode','PIN Code'], ['aadhar','Aadhaar'], ['email','Email'], ['abc_id','ABC / APAAR ID'],
+    ['student_mobile','Student Mobile'], ['whatsapp','WhatsApp'],
+    ['parents_mobile','Parent Mobile'], ['parents_whatsapp','Parent WhatsApp']
+  ];
+
+  function updateCompletion() {
+    const completed = completionFields.filter(([name]) => {
+      const el = form.elements[name];
+      return el && String(el.value || '').trim();
+    });
+    const percent = Math.round((completed.length / completionFields.length) * 100);
+    document.getElementById('completionText').textContent = `${percent}% Complete`;
+    document.getElementById('completionBar').style.width = `${percent}%`;
+    const missing = completionFields.filter(([name]) => {
+      const el = form.elements[name];
+      return !el || !String(el.value || '').trim();
+    }).slice(0, 5).map(([,label]) => label);
+    document.getElementById('missingFields').textContent =
+      missing.length ? `Missing: ${missing.join(', ')}${completionFields.length-completed.length > 5 ? '…' : ''}` : 'All tracked fields completed.';
+  }
+  form.addEventListener('input', updateCompletion);
+  form.addEventListener('change', updateCompletion);
+  setTimeout(updateCompletion, 300);
+
+</script>
+</body>
+</html>
