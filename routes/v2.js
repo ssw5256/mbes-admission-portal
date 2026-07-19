@@ -120,6 +120,35 @@ router.post('/seats', requireLogin, requireRole('admin'), async (req, res) => {
   res.json({ok:true});
 });
 
+// ===============================
+// Get Departments / Courses
+// ===============================
+router.get('/courses', requireLogin, requireRole('admin'), async (req, res) => {
+    try {
+
+        const result = await db.query(`
+            SELECT DISTINCT course
+            FROM admissions
+            WHERE course IS NOT NULL
+              AND course <> ''
+            ORDER BY course
+        `);
+
+        res.json({
+            courses: result.rows
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            error: 'Unable to load courses.'
+        });
+
+    }
+});
+
 router.get('/audit', requireLogin, requireRole('admin'), async (req, res) => {
   const result = await db.query(`
     SELECT * FROM audit_logs ORDER BY created_at DESC, id DESC LIMIT 200

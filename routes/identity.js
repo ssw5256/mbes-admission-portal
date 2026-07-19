@@ -1,6 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
+const multer = require('multer');
 const QRCode = require('qrcode');
 const PDFDocument = require('pdfkit');
 
@@ -13,6 +14,26 @@ const {
 
 
 const router = express.Router();
+
+const signatureStorage = multer.diskStorage({
+  destination: path.join(__dirname, '..', 'uploads'),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '.png');
+    const name = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+    cb(null, name);
+  }
+});
+
+const uploadSignature = multer({
+  storage: signatureStorage,
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype?.startsWith('image/')) {
+      return cb(new Error('Only image files are allowed'));
+    }
+    cb(null, true);
+  }
+});
 
 
 /* =========================================================
@@ -133,6 +154,10 @@ async function student(id) {
     college_emergency_number: await setting(
       'college_emergency_number',
       '02446-230102'
+    ),
+    principal_signature_path: await setting(
+      'principal_signature_path',
+      ''
     )
   };
 }
@@ -226,13 +251,17 @@ router.get(
 
   requireRole('admin'),
 
-  (req, res) => {
+  async (req, res) => {
 
     res.json({
 
-      college_emergency_number: setting(
+      college_emergency_number: await setting(
         'college_emergency_number',
         '02446-230102'
+      ),
+      principal_signature_path: await setting(
+        'principal_signature_path',
+        ''
       )
 
     });
@@ -301,6 +330,59 @@ router.put(
   }
 );
 
+
+router.post(
+  '/signature',
+
+  requireLogin,
+
+  requireRole('admin'),
+
+  uploadSignature.single('signature'),
+
+  async (req, res) => {
+
+    if (!req.file) {
+      return res.status(400).json({
+        error: 'Please choose an image file.'
+      });
+    }
+
+    const signaturePath = `/uploads/${req.file.filename}`;
+
+    await db.query(`
+
+      INSERT INTO portal_settings
+      (
+        setting_key,
+        setting_value,
+        updated_at
+      )
+
+      VALUES
+      (
+        'principal_signature_path',
+        $1,
+        NOW()
+      )
+
+      ON CONFLICT(setting_key)
+
+      DO UPDATE SET
+
+        setting_value = excluded.setting_value,
+
+        updated_at = NOW()
+
+    `, [signaturePath]);
+
+    res.json({
+      ok: true,
+      principal_signature_path: signaturePath
+    });
+
+  }
+);
 
 
 /* =========================================================
@@ -525,7 +607,7 @@ function drawCard(
 
   const H = CARD_HEIGHT;
 
-  const HEADER_HEIGHT = 42;
+  const HEADER_HEIGHT = 39;
 
 
   /* CARD BORDER */
@@ -596,7 +678,7 @@ function drawCard(
       y + 6,
 
       {
-        fit: [30, 30],
+        fit: [35, 35],
         align: 'center',
         valign: 'center'
       }
@@ -637,7 +719,7 @@ function drawCard(
 
 
   doc
-    .fontSize(7)
+    .fontSize(8)
     .text(
 
       'College of Engineering, Ambajogai',
@@ -658,7 +740,7 @@ function drawCard(
     .fontSize(5)
     .text(
 
-      'Dist. Beed-431517',
+      'Dist. Beed-431517 Email : 2133.engg@gmail.com',
 
       x + 39,
 
@@ -829,7 +911,7 @@ function drawCard(
     doc
       .fillColor('#555')
       .font('Helvetica')
-      .fontSize(5.2)
+      .fontSize(6)
       .text(
 
         label,
@@ -904,7 +986,7 @@ function drawCard(
   doc
     .fillColor('#555')
     .font('Helvetica')
-    .fontSize(4.5)
+    .fontSize(5)
     .text(
 
       `Valid From: ${a.valid_from}`,
@@ -942,7 +1024,7 @@ function drawCard(
   doc
     .fillColor('#222')
     .font('Helvetica')
-    .fontSize(4.5)
+    .fontSize(6)
     .text(
 
       WEBSITE,
@@ -959,29 +1041,12 @@ function drawCard(
 
 
 
-  /* EMAIL */
-
-  doc
-    .text(
-
-      EMAIL,
-
-      x + 62,
-
-      y + 137,
-
-      {
-        width: 100
-      }
-
-    );
-
-
+  
 
   /* COLLEGE EMERGENCY NUMBER */
 
   doc
-    .fontSize(3.8)
+    .fontSize(6)
     .text(
 
       `College Helpline: ${a.college_emergency_number}`,
@@ -992,7 +1057,7 @@ function drawCard(
 
       {
 
-        width: 53,
+        width: 70,
 
         ellipsis: true
 
@@ -1002,15 +1067,60 @@ function drawCard(
 
 
 
+  /* PRINCIPAL SIGNATURE */
+
+  if (a.principal_signature_path) {
+
+    const signaturePath = path.join(
+
+      __dirname,
+
+      '..',
+
+      String(a.principal_signature_path)
+        .replace(/^\//, '')
+
+    );
+
+    try {
+
+  doc.image(signaturePath, x + 135, y + 115, {
+    width: 65
+});
+  doc
+    .fillColor('#333')
+    .font('Helvetica-Bold')
+    .fontSize(4.8)
+    .text(
+        'Principal',
+        x + 145,
+        y + 145,
+        {
+            width: 58,
+            align: 'center'
+        }
+    );
+    } catch (err) {
+
+      console.error(
+        'Principal signature error:',
+        err.message
+      );
+
+    }
+
+  }
+
+
   /* QR CODE */
 
   doc.image(
 
     qrBuffer,
 
-    x + 207,
+    x + 203,
 
-    y + 123,
+    y + 120,
 
     {
 
@@ -1097,7 +1207,7 @@ router.get(
 
     try {
 
-      const a = student(req.params.id);
+      const a = await student(req.params.id);
 
 
       if (

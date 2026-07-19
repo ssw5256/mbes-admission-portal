@@ -224,17 +224,11 @@ router.get('/', requireLogin, async (req, res) => {
   } else {
 
     result = await db.query(`
-      SELECT
-        *,
-        TO_CHAR(dob, 'YYYY-MM-DD') AS dob,
-        TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at,
-        TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at,
-        TO_CHAR(approved_at, 'YYYY-MM-DD HH24:MI:SS') AS approved_at
-      FROM admissions
-      WHERE created_by = $1
-      ORDER BY created_at DESC
-    `, [req.session.user.id]);
-
+  SELECT *
+  FROM admissions
+  WHERE created_by = $1
+  ORDER BY created_at DESC
+`, [req.session.user.id]);
   }
 
   res.json({ forms: result.rows });

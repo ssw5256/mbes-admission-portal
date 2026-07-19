@@ -142,22 +142,72 @@
 
     .id-foot {
       border-top: 1px dashed #ccc;
-      padding: 8px 14px;
+      min-height: 88px;
+      padding: 12px 14px 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr 72px;
+      grid-template-columns: 1.4fr 1fr 90px;
       align-items: end;
+      gap: 10px;
+      box-sizing: border-box;
+    }
+
+    .id-footer-left {
+      display: grid;
+      gap: 4px;
+      align-items: start;
+    }
+
+    .id-footer-left .id-contact {
+      margin: 0;
       font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .id-footer-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+    }
+
+    .id-signature {
+      max-width: 170px;
+      max-height: 36px;
+      object-fit: contain;
+    }
+
+    .id-footer-center .id-signature-caption {
+      margin-top: 4px;
+      font-size: 9px;
+      color: #444;
+      text-align: center;
     }
 
     .id-qr {
-      width: 66px;
-      height: 66px;
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      justify-self: end;
+      align-self: end;
+      border: none;
     }
 
-    .id-contact {
-      font-size: 10px;
-      line-height: 1.4;
-    }
+/* Signature Preview */
+
+.signature-preview{
+
+    max-height:80px;
+
+    max-width:180px;
+
+    object-fit:contain;
+
+    border:1px solid #ddd;
+
+    padding:4px;
+
+    background:#fff;
+}
 
     /* =========================
        SETTINGS
@@ -254,6 +304,42 @@
           onclick="saveSettings()"
         >
           Save
+        </button>
+
+      </div>
+
+      <div class="setting-grid" style="margin-top: 12px; align-items: end;">
+
+        <div>
+
+          <label class="muted">Principal Signature Image</label>
+
+          <input
+            class="admin-input"
+            id="principalSignatureFile"
+            type="file"
+            accept="image/*"
+          >
+
+          <div class="muted" style="margin-top: 6px;">
+            Upload a signature image to show on the identity card.
+          </div>
+
+          <div id="signaturePreviewWrap" style="display: none; margin-top: 8px;">
+            <img
+              id="signaturePreview"
+              class="signature-preview"
+              alt="Principal signature preview"
+            >
+          </div>
+
+        </div>
+
+        <button
+          class="btn"
+          onclick="uploadPrincipalSignature()"
+        >
+          Upload Signature
         </button>
 
       </div>
@@ -444,6 +530,7 @@
     ========================== */
 
     let rows = [];
+    let currentPreviewId = null;
 
 
     /* =========================
@@ -475,6 +562,14 @@
 
       collegeEmergency.value =
         data.college_emergency_number || '';
+
+      if (data.principal_signature_path) {
+        signaturePreviewWrap.style.display = 'block';
+        signaturePreview.src = data.principal_signature_path;
+      } else {
+        signaturePreviewWrap.style.display = 'none';
+        signaturePreview.removeAttribute('src');
+      }
 
     }
 
@@ -510,6 +605,37 @@
 
 
       await loadStudents();
+
+    }
+
+
+    async function uploadPrincipalSignature() {
+
+      const file = principalSignatureFile.files[0];
+
+      if (!file) {
+        return alert('Choose an image file first.');
+      }
+
+      const formData = new FormData();
+      formData.append('signature', file);
+
+      await api(
+        '/identity/signature',
+        {
+          method: 'POST',
+          body: formData
+        }
+      );
+
+      alert('Principal signature uploaded.');
+
+      await loadSettings();
+      await loadStudents();
+
+      if (currentPreviewId) {
+        await viewCard(currentPreviewId);
+      }
 
     }
 
@@ -825,10 +951,16 @@ function renderCard(a) {
 
         <div class="id-foot">
 
-            <div>
+            <div class="id-footer-left">
 
-                <div>
-                    Valid From: ${esc(a.valid_from)}
+                <div class="id-contact">
+                    Valid From: ${esc(a.valid_from)}<br>
+                    Valid Until: ${esc(a.valid_until)}
+                </div>
+
+                <div class="id-contact">
+                    ${esc("www.coea.ac.in")}<br>
+                    ${esc("2133.engg@gmail.com")}
                 </div>
 
                 <div class="id-contact">
@@ -837,20 +969,10 @@ function renderCard(a) {
 
             </div>
 
-            <div class="id-contact">
-
-                <div style="text-align:right;">
-                    Valid Until: ${esc(a.valid_until)}
-                </div>
-
-                <br>
-
-                ${esc("www.coea.ac.in")}
-
-                <br>
-
-                ${esc("2133.engg@gmail.com")}
-
+            <div class="id-footer-center">
+                ${a.principal_signature_path
+                    ? `<div><img class="id-signature" src="${a.principal_signature_path}" alt="Principal Signature"><div class="id-signature-caption">Principal</div></div>`
+                    : ''}
             </div>
 
             <img
@@ -869,32 +991,23 @@ function renderCard(a) {
 
     /* =========================
        VIEW ID CARD
-    ========================== */
+    ========================= */
 
     async function viewCard(id) {
 
+      currentPreviewId = id;
+
       const data = await api(
-
         '/identity/student/' + id
-
       );
-
 
       card.innerHTML = renderCard(
-
         data.student
-
       );
 
-
       pdfBtn.onclick = () => {
-
-        location.href =
-
-          '/api/identity/pdf/' + id;
-
+        location.href = '/api/identity/pdf/' + id;
       };
-
 
       preview.style.display = 'flex';
 
