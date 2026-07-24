@@ -30,7 +30,8 @@ router.get('/dashboard', requireLogin, requireRole('admin'), async (req, res) =>
       (SELECT COUNT(*) FROM admissions a
        WHERE a.academic_year=s.academic_year
        AND a.admission_category=s.admission_category
-       AND a.course=s.course AND a.status='approved') as admitted
+       AND TRIM(LOWER(a.course))=TRIM(LOWER(s.course))
+       AND a.status='approved') as admitted
     FROM seat_intake s
     ORDER BY s.academic_year DESC, s.course
   `);

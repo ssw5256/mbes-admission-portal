@@ -13,7 +13,7 @@
   </div>
 
   <div id="printStatus" style="max-width:850px;margin:0 auto 8px;text-align:center;font:700 15px Arial;color:#8b1e3f;"></div>
-  <form class="sheet" id="admissionForm" style="margin-top:0;position:relative;">
+<form class="sheet" id="admissionForm" style="margin-top:0;position:relative;">
 
     <div class="head">
       <div class="head-top">
@@ -99,9 +99,9 @@
       <div class="sign-col"><div class="sign-space"></div><div class="sign-col-label">Principal</div></div>
     </div>
 
-  </form>
+</form>
 
-  <div id="page2Wrap"></div>
+<div id="page2Wrap"></div> 
 
 <script src="/js/api.js"></script>
 <script src="/js/form-shared.js"></script>
@@ -141,7 +141,8 @@
       const docData = await api(`/v2/documents/${formId}`);
       document.getElementById('docChecklist').innerHTML = renderDocChecklist(f.admission_category, docData.documents || []);
       document.getElementById('printStatus').textContent = f.status === 'approved' ? 'ADMISSION CONFIRMED' : 'PROVISIONAL ADMISSION FORM — FINAL ADMIN APPROVAL PENDING';
-      document.getElementById('page2Wrap').innerHTML = renderUndertakingPage();
+      document.getElementById("page2Wrap").innerHTML =
+    renderUndertakingPage();
     } catch (e) {
       document.body.innerHTML = '<p style="padding:20px;font-family:Arial">Could not load this application: ' + e.message + '</p>';
     }
