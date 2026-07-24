@@ -651,9 +651,41 @@ table.list tr:hover{ background:#fdf7f8; cursor:pointer; }
 
 
 /* Clerk document verification */
-.doc-item.verified .box{background:#198754;border-color:#198754;color:#fff;font-weight:800;text-align:center;line-height:10px;font-size:9px}
-.doc-item.not-applicable .box{border-color:#777;color:#555;font-size:6px;text-align:center;line-height:10px}
-.doc-print-remark{display:block;color:#666;font-size:8px;margin-left:4px}
+/* Verified checkbox */
+.doc-item.verified .box{
+    background:#ffffff;
+    border:1.8px solid #000;
+    color:#000;
+    font-weight:900;
+    font-size:12px;
+    line-height:11px;
+    text-align:center;
+    font-family:Arial, sans-serif;
+}/* Changes did  */
+/* NA Box */
+.doc-item.not-applicable .box{
+    background:#fff;
+    border:1.5px solid #000;
+    color:#000;
+    font-size:8px;
+    font-weight:900;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    line-height:11px;
+    letter-spacing:0.2px;
+}
+
+/* Remarks */
+.doc-print-remark{
+    display:block;
+    color:#000;
+    font-size:9px;
+    font-weight:700;
+    font-family:Arial, sans-serif;
+    margin-left:4px;
+}
+/*Changes did for darker of the NA and remarks */
+
 .doc-verify-panel{margin-top:18px;border:1px solid #d9c2ca;background:#fff;padding:12px;font-family:Arial,sans-serif}
 .doc-verify-title{font-weight:700;color:#8b1e3f;margin-bottom:8px}
 .doc-verify-row{display:grid;grid-template-columns:1.5fr 150px 1.5fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
